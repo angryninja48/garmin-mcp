@@ -327,9 +327,8 @@ def register_tools(app):
                 ]
             }
             
-            # Upload the workout
-            url = f"{garmin_client.garmin_workouts}/workout"
-            result = garmin_client.garth.post("connectapi", url, json=workout_data, api=True)
+            # Upload the workout using 0.3.x native API
+            result = garmin_client.upload_workout(workout_data)
             
             return f"Workout '{workout_name}' created successfully! Result: {result}"
             
