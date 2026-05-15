@@ -5,7 +5,6 @@ Modular MCP Server for Garmin Connect Data
 import asyncio
 import os
 import datetime
-import requests
 from pathlib import Path
 from dotenv import load_dotenv
 
@@ -15,7 +14,6 @@ from mcp.server.fastmcp import FastMCP
 env_path = Path(__file__).parent / ".env"
 load_dotenv(dotenv_path=env_path)
 
-from garth.exc import GarthHTTPError
 from garminconnect import Garmin, GarminConnectAuthenticationError
 
 # Import all modules
@@ -40,58 +38,15 @@ tokenstore_base64 = os.getenv("GARMINTOKENS_BASE64") or "~/.garminconnect_base64
 
 def init_api(email, password):
     """Initialize Garmin API with your credentials."""
-
+    token_path = os.path.expanduser(tokenstore)
+    print(f"Connecting to Garmin Connect (tokenstore: '{token_path}')...\n")
     try:
-        # Using Oauth1 and OAuth2 token files from directory
-        print(
-            f"Trying to login to Garmin Connect using token data from directory '{tokenstore}'...\n"
-        )
-
-        # Using Oauth1 and Oauth2 tokens from base64 encoded string
-        # print(
-        #     f"Trying to login to Garmin Connect using token data from file '{tokenstore_base64}'...\n"
-        # )
-        # dir_path = os.path.expanduser(tokenstore_base64)
-        # with open(dir_path, "r") as token_file:
-        #     tokenstore = token_file.read()
-
-        garmin = Garmin()
-        garmin.login(tokenstore)
-
-    except (FileNotFoundError, GarthHTTPError, GarminConnectAuthenticationError):
-        # Session is expired. You'll need to log in again
-        print(
-            "Login tokens not present, login with your Garmin Connect credentials to generate them.\n"
-            f"They will be stored in '{tokenstore}' for future use.\n"
-        )
-        try:
-            garmin = Garmin(
-                email=email, password=password, is_cn=False  # , prompt_mfa=get_mfa
-            )
-            garmin.login()
-            # Save Oauth1 and Oauth2 token files to directory for next login
-            garmin.garth.dump(tokenstore)
-            print(
-                f"Oauth tokens stored in '{tokenstore}' directory for future use. (first method)\n"
-            )
-            # Encode Oauth1 and Oauth2 tokens to base64 string and safe to file for next login (alternative way)
-            token_base64 = garmin.garth.dumps()
-            dir_path = os.path.expanduser(tokenstore_base64)
-            with open(dir_path, "w") as token_file:
-                token_file.write(token_base64)
-            print(
-                f"Oauth tokens encoded as base64 string and saved to '{dir_path}' file for future use. (second method)\n"
-            )
-        except (
-            FileNotFoundError,
-            GarthHTTPError,
-            GarminConnectAuthenticationError,
-            requests.exceptions.HTTPError,
-        ) as err:
-            print(err)
-            return None
-
-    return garmin
+        garmin = Garmin(email=email, password=password)
+        garmin.login(token_path)
+        return garmin
+    except Exception as err:
+        print(f"Failed to initialize Garmin Connect: {err}")
+        return None
 
 
 def main():

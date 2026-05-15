@@ -145,6 +145,8 @@ def register_tools(app):
     @app.tool()
     async def get_workouts() -> str:
         """Get all workouts"""
+        if garmin_client is None:
+            return "Error: Garmin client not configured. Call configure() before using tools."
         try:
             workouts = garmin_client.get_workouts()
             if not workouts:
@@ -156,10 +158,12 @@ def register_tools(app):
     @app.tool()
     async def get_workout_by_id(workout_id: int) -> str:
         """Get details for a specific workout
-        
+
         Args:
             workout_id: ID of the workout to retrieve
         """
+        if garmin_client is None:
+            return "Error: Garmin client not configured. Call configure() before using tools."
         try:
             workout = garmin_client.get_workout_by_id(workout_id)
             if not workout:
@@ -171,10 +175,12 @@ def register_tools(app):
     @app.tool()
     async def download_workout(workout_id: str) -> str:
         """Download a workout as a FIT file (this will return a message about how to access the file)
-        
+
         Args:
             workout_id: ID of the workout to download
         """
+        if garmin_client is None:
+            return "Error: Garmin client not configured. Call configure() before using tools."
         try:
             workout_data = garmin_client.download_workout(workout_id)
             if not workout_data:
@@ -230,6 +236,8 @@ def register_tools(app):
             {"type": "cooldown", "goal_type": "time", "goal_value": 300, "description": "Cool down"}
         ]
         """
+        if garmin_client is None:
+            return "Error: Garmin client not configured. Call configure() before using tools."
         try:
             # Use default workout if no steps provided
             if steps is None:
